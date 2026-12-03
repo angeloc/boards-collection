@@ -1,0 +1,4 @@
+# What brkas downloads and builds in the work directory.
+/build/
+/buildroot/
+/downloads/

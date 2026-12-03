@@ -1,0 +1,7 @@
+menu "Target packages"
+source "$BR2_EXTERNAL_BOARDS_PATH/package/ssw101b/Config.in"
+endmenu
+
+menu "Host utilities"
+source "$BR2_EXTERNAL_BOARDS_PATH/package/microsnander/Config.in.host"
+endmenu
