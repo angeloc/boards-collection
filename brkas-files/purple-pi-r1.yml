@@ -1,0 +1,10 @@
+# Industio Purple Pi R1. Build it with: brkas build brkas-files/purple-pi-r1.yml
+header:
+  version: 1
+  includes:
+    - common.yml
+
+defconfig: industio_purple_pi_r1
+
+build:
+  name: purple-pi-r1

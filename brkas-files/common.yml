@@ -1,0 +1,18 @@
+# Shared by the board projects: Buildroot and this br2-external tree.
+header:
+  version: 1
+
+# Buildroot master, the base the board series were written on.
+buildroot:
+  url: https://gitlab.com/buildroot.org/buildroot.git
+  refspec: 5f9c26e49f8dfccc79520547ee3eb5c73a85541c
+  patches:
+    # Not upstream yet, and an external cannot change an existing package.
+    rkbin: ../patches/buildroot
+
+externals:
+  boards:
+    dir: ..
+
+build:
+  dl_dir: ~/.cache/brkas/dl

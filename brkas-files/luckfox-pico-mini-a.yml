@@ -1,0 +1,10 @@
+# Luckfox Pico Mini A. Build it with: brkas build brkas-files/luckfox-pico-mini-a.yml
+header:
+  version: 1
+  includes:
+    - common.yml
+
+defconfig: luckfox_pico_mini_a
+
+build:
+  name: luckfox-pico-mini-a
