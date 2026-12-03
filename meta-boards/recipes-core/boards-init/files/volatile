@@ -1,0 +1,6 @@
+#!/bin/sh
+# /var/log and /var/tmp point into the /var/volatile tmpfs
+
+[ "$1" = start ] || exit 0
+mkdir -p /var/volatile/log /var/volatile/tmp
+chmod 1777 /var/volatile/tmp

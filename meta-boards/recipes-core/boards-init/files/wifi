@@ -1,0 +1,21 @@
+#!/bin/sh
+# wpa_supplicant and DHCP on wlan0, with the networks in /etc/wpa_supplicant.conf
+# (add them with wpa_cli, then save_config)
+
+IFACE=wlan0
+
+[ "$1" = start ] || exit 0
+# The USB Wi-Fi module comes up after mdev loads its driver
+n=0
+while [ ! -e /sys/class/net/$IFACE ] && [ $n -lt 10 ]; do
+	sleep 1
+	n=$((n + 1))
+done
+if [ ! -e /sys/class/net/$IFACE ]; then
+	echo "wifi: no $IFACE"
+	exit 0
+fi
+wpa_supplicant -B -i $IFACE -c /etc/wpa_supplicant.conf -P /run/wpa_supplicant.$IFACE.pid
+# DHCP waits for the association: in the background, not to hold the boot
+udhcpc -b -S -i $IFACE -p /run/udhcpc.$IFACE.pid > /dev/null 2>&1 &
+exit 0

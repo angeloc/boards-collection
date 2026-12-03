@@ -1,0 +1,11 @@
+#!/bin/sh
+# Loopback, and DHCP on eth0 when the board has it
+
+[ "$1" = start ] || exit 0
+ip link set lo up
+ip addr add 127.0.0.1/8 dev lo 2>/dev/null
+if [ -e /sys/class/net/eth0 ]; then
+	ip link set eth0 up
+	udhcpc -b -S -i eth0 -p /run/udhcpc.eth0.pid
+fi
+exit 0
