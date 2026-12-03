@@ -1,0 +1,9 @@
+# SD card image of the Luckfox Pico Mini A, as board/luckfox/pico-mini/a/genimage.cfg
+#
+# The BootROM loads the idbloader (DDR init + SPL) at 32 KiB, and the SPL
+# loads U-Boot at 8 MiB, so the root partition starts at 16 MiB.
+
+part u-boot --source rawcopy --sourceparams="file=u-boot-rockchip.bin" --no-table --align 32
+part / --source rootfs --fstype=ext4 --label rootfs --align 16384 --active
+
+bootloader --ptable gpt
