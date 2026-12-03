@@ -4,4 +4,5 @@ endmenu
 
 menu "Host utilities"
 source "$BR2_EXTERNAL_BOARDS_PATH/package/microsnander/Config.in.host"
+source "$BR2_EXTERNAL_BOARDS_PATH/package/rockchip-rkdeveloptool/Config.in.host"
 endmenu

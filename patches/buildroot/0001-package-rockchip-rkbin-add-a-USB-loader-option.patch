@@ -1,0 +1,95 @@
+From 3ecaf6643c9f34dac296d3c7ccc597d1ac18eb58 Mon Sep 17 00:00:00 2001
+From: Angelo Compagnucci <angelo.compagnucci@gmail.com>
+Date: Mon, 2 Nov 2026 18:53:42 +0100
+Subject: [PATCH] package/rockchip-rkbin: add a USB loader option
+
+Flashing the storage of a Rockchip board in USB download (maskrom)
+mode requires a USB loader, made of the DDR initialization and USB
+plug binaries from rkbin.
+
+Add an option to pack such a USB loader with rkdeveloptool, which it
+selects, from a boot merger configuration file of rkbin (e.g.
+RKBOOT/RV1106MINIALL.ini), and copy it to the images directory, to be
+used with rkdeveloptool.
+
+Signed-off-by: Angelo Compagnucci <angelo.compagnucci@gmail.com>
+---
+ package/rockchip-rkbin/Config.in         | 20 +++++++++++++++++++
+ package/rockchip-rkbin/rockchip-rkbin.mk | 25 ++++++++++++++++++++++++
+ 2 files changed, 45 insertions(+)
+
+diff --git a/package/rockchip-rkbin/Config.in b/package/rockchip-rkbin/Config.in
+index 6c66acb7e6..58342782e3 100644
+--- a/package/rockchip-rkbin/Config.in
++++ b/package/rockchip-rkbin/Config.in
+@@ -24,4 +24,24 @@ config BR2_PACKAGE_ROCKCHIP_RKBIN_TEE_FILENAME
+ 	  Path to the TEE file inside the rkbin repository. The
+ 	  specified file will be copied and used by U-Boot as TEE.
+ 
++config BR2_PACKAGE_ROCKCHIP_RKBIN_USB_LOADER
++	bool "Rockchip USB loader"
++	depends on BR2_HOST_GCC_AT_LEAST_4_9 # host-rockchip-rkdeveloptool
++	select BR2_PACKAGE_HOST_ROCKCHIP_RKDEVELOPTOOL
++	help
++	  Pack a USB loader with rkdeveloptool and copy it to the
++	  images directory, to be used with rkdeveloptool in USB
++	  download (maskrom) mode.
++
++config BR2_PACKAGE_ROCKCHIP_RKBIN_USB_LOADER_INI
++	string "Rockchip rkbin USB loader configuration file path"
++	depends on BR2_PACKAGE_ROCKCHIP_RKBIN_USB_LOADER
++	help
++	  Path to the boot merger configuration file inside the rkbin
++	  repository describing the USB loader, e.g.
++	  RKBOOT/RV1106MINIALL.ini.
++
++comment "Rockchip USB loader needs a toolchain w/ host gcc >= 4.9"
++	depends on !BR2_HOST_GCC_AT_LEAST_4_9
++
+ endif # BR2_PACKAGE_ROCKCHIP_RKBIN
+diff --git a/package/rockchip-rkbin/rockchip-rkbin.mk b/package/rockchip-rkbin/rockchip-rkbin.mk
+index 7d1459128e..ccff459e6f 100644
+--- a/package/rockchip-rkbin/rockchip-rkbin.mk
++++ b/package/rockchip-rkbin/rockchip-rkbin.mk
+@@ -16,6 +16,30 @@ ROCKCHIP_RKBIN_INSTALL_TARGET = NO
+ ROCKCHIP_RKBIN_BL31_FILENAME = $(call qstrip,$(BR2_PACKAGE_ROCKCHIP_RKBIN_BL31_FILENAME))
+ ROCKCHIP_RKBIN_TPL_FILENAME = $(call qstrip,$(BR2_PACKAGE_ROCKCHIP_RKBIN_TPL_FILENAME))
+ ROCKCHIP_RKBIN_TEE_FILENAME = $(call qstrip,$(BR2_PACKAGE_ROCKCHIP_RKBIN_TEE_FILENAME))
++ROCKCHIP_RKBIN_USB_LOADER_INI = $(call qstrip,$(BR2_PACKAGE_ROCKCHIP_RKBIN_USB_LOADER_INI))
++
++ifeq ($(BR2_PACKAGE_ROCKCHIP_RKBIN_USB_LOADER),y)
++ifeq ($(BR_BUILDING),y)
++ifeq ($(ROCKCHIP_RKBIN_USB_LOADER_INI),)
++$(error No USB loader configuration file, check BR2_PACKAGE_ROCKCHIP_RKBIN_USB_LOADER_INI)
++endif
++endif
++
++ROCKCHIP_RKBIN_DEPENDENCIES += host-rockchip-rkdeveloptool
++
++# rkdeveloptool reads config.ini from the current directory, with the
++# paths of the binaries relative to the rkbin repository
++define ROCKCHIP_RKBIN_BUILD_CMDS
++	mkdir -p $(@D)/usb-loader
++	ln -sf ../bin $(@D)/usb-loader/bin
++	cp $(@D)/$(ROCKCHIP_RKBIN_USB_LOADER_INI) $(@D)/usb-loader/config.ini
++	cd $(@D)/usb-loader && $(HOST_DIR)/bin/rkdeveloptool pack
++endef
++
++define ROCKCHIP_RKBIN_INSTALL_USB_LOADER
++	$(INSTALL) -m 0644 -t $(BINARIES_DIR) $(@D)/usb-loader/*.bin
++endef
++endif
+ 
+ define ROCKCHIP_RKBIN_INSTALL_IMAGES_CMDS
+ 	$(foreach f, \
+@@ -25,6 +49,7 @@ define ROCKCHIP_RKBIN_INSTALL_IMAGES_CMDS
+ 		, \
+ 		$(INSTALL) -D -m 0644 -t $(BINARIES_DIR) $(@D)/$(f)
+ 	)
++	$(ROCKCHIP_RKBIN_INSTALL_USB_LOADER)
+ endef
+ 
+ $(eval $(generic-package))
+-- 
+2.53.0
+
