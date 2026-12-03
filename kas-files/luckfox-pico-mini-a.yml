@@ -1,0 +1,7 @@
+# Luckfox Pico Mini A. Build it with: kas-container build kas-files/luckfox-pico-mini-a.yml
+header:
+  version: 14
+  includes:
+    - kas-files/common.yml
+
+machine: luckfox-pico-mini-a

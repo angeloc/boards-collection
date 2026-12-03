@@ -1,0 +1,7 @@
+# Industio Purple Pi R1. Build it with: kas-container build kas-files/purple-pi-r1.yml
+header:
+  version: 14
+  includes:
+    - kas-files/common.yml
+
+machine: purple-pi-r1

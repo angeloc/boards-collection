@@ -1,13 +1,14 @@
-# Buildroot boards collection
+# Buildroot/Yocto boards collection
 
-A collection of boards that Buildroot does not support yet, as a Buildroot br2-external
-tree:
+A collection of boards that Buildroot and Yocto do not support yet. The repository
+is both a Buildroot br2-external tree and a Yocto layer, `meta-boards`, and the two
+share the board files in `board/`:
 
-| Board                 | Defconfig               | brkas project                         |
-|-----------------------|-------------------------|---------------------------------------|
-| Industio Purple Pi R1 | `industio_purple_pi_r1` | `brkas-files/purple-pi-r1.yml`        |
-| Luckfox Pico Mini A   | `luckfox_pico_mini_a`   | `brkas-files/luckfox-pico-mini-a.yml` |
-| Luckfox Pico Mini B   | `luckfox_pico_mini_b`   | `brkas-files/luckfox-pico-mini-b.yml` |
+| Board                 | Defconfig               | brkas project                         | Yocto machine         |
+|-----------------------|-------------------------|---------------------------------------|-----------------------|
+| Industio Purple Pi R1 | `industio_purple_pi_r1` | `brkas-files/purple-pi-r1.yml`        | `purple-pi-r1`        |
+| Luckfox Pico Mini A   | `luckfox_pico_mini_a`   | `brkas-files/luckfox-pico-mini-a.yml` | `luckfox-pico-mini-a` |
+| Luckfox Pico Mini B   | `luckfox_pico_mini_b`   | `brkas-files/luckfox-pico-mini-b.yml` | `luckfox-pico-mini-b` |
 
 The readme.txt in each board directory explains how to flash and boot it.
 
@@ -77,3 +78,19 @@ Use the Buildroot commit pinned in `brkas-files/common.yml` and apply the patche
 
     $ make BR2_EXTERNAL=/path/to/this/repository industio_purple_pi_r1_defconfig
     $ make
+
+## Build with Yocto
+
+The layer is for wrynose and needs only openembedded-core. The kas files in `kas-files/`
+build `boards-image`, a small console system like the Buildroot one, with the `boards`
+distro of the layer: busybox with its init and mdev, and wpa_supplicant on the boards with
+Wi-Fi. Run kas from the top of this repository, with a work directory of its
+own:
+
+    $ mkdir -p build-yocto
+    $ KAS_WORK_DIR=$PWD/build-yocto kas-container build kas-files/purple-pi-r1.yml
+
+The images are in `build-yocto/build/tmp/deploy/images/purple-pi-r1`, with the names
+the flash scripts use, as in Buildroot (`rootfs.ubi`, `kernel.fit`, `boot.itb`,
+`u-boot.img`, `ipl`, `idbloader.img`). The SD card image of the Pico Mini A is
+`rootfs.wic`.
